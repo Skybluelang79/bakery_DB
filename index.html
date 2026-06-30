@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bakery DBMS | Vue + PHP</title>  <!-- Bootstrap & Icons -->  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">  <!-- Vue -->  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>  <style>
+    body { background:#f8f9fa; }
+    .hero { background: linear-gradient(120deg,#ffb347,#ffcc33); padding:80px 20px; }
+    .card:hover { transform: translateY(-5px); transition:.3s; }
+  </style></head>
+<body><!-- NAVBAR --><nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold" href="#"><i class="bi bi-cake2"></i> SweetBakery</a>
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+      <li class="nav-item"><a class="nav-link" href="#products">Products</a></li>
+      <li class="nav-item"><a class="nav-link" href="#marketing">Marketing</a></li>
+      <li class="nav-item"><a class="nav-link" href="#cart">Cart</a></li>
+      <li class="nav-item"><a class="nav-link" href="#admin">Admin</a></li>
+      </ul>
+    </div>
+  </div>
+</nav><!-- HERO --><section class="hero text-center text-dark mt-5">
+  <h1 class="fw-bold">Modern Bakery Management System</h1>
+  <p class="lead">Products • Orders • Customers • Digital Services</p>
+  <button class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#authModal">
+    <i class="bi bi-box-arrow-in-right"></i> Sign In
+  </button>
+  <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#authModal">
+    <i class="bi bi-person-plus"></i> Create Account
+  </button>
+</section>
+
+<!-- AUTH MODAL -->
+<div class="modal fade" id="authModal">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content p-4">
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="row">
+        <div class="col-md-6">
+          <h5><i class="bi bi-box-arrow-in-right"></i> Sign In</h5>
+          <form @submit.prevent="signIn">
+            <input v-model="signInForm.email" type="email" class="form-control mb-2" placeholder="Email" required>
+            <input v-model="signInForm.password" type="password" class="form-control mb-2" placeholder="Password" required>
+            <button class="btn btn-primary w-100">Sign In</button>
+          </form>
+        </div>
+        <div class="col-md-6">
+          <h5><i class="bi bi-person-plus"></i> Create Account</h5>
+          <form @submit.prevent="createAccount">
+            <input v-model="signUpForm.name" type="text" class="form-control mb-2" placeholder="Full Name" required>
+            <input v-model="signUpForm.email" type="email" class="form-control mb-2" placeholder="Email" required>
+            <input v-model="signUpForm.password" type="password" class="form-control mb-2" placeholder="Password" required>
+            <button class="btn btn-success w-100">Create Account</button>
+          </form>
+        </div>
+      </div>
+      <div class="text-center mt-3" v-if="currentUser">
+        <p>Welcome, <strong>{{currentUser.name}}</strong></p>
+        <button class="btn btn-danger" @click="signOut">Sign Out</button>
+      </div>
+    </div>
+  </div>
+</div>
+</section><div id="app" class="container my-5"><!-- PRODUCTS --><section id="products">
+  <h3 class="mb-3"><i class="bi bi-shop"></i> Bakery Products</h3>
+  <div class="row g-4">
+    <!-- SIGN IN / CREATE ACCOUNT -->
+    <div class="col-md-4" v-for="p in products" :key="p.id">
+      <div class="card h-100 shadow-sm">
+        <img src="" class="card-img-top" alt="{{p.name}}">
+        <div class="card-body">
+          <h5 class="card-title">{{p.name}}</h5>
+          <p class="card-text text-muted">{{p.description}}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="badge bg-warning text-dark fs-6">₦{{p.price}}</span>
+            <button class="btn btn-sm btn-outline-warning" @click="addToCart(p)">
+              <i class="bi bi-cart-plus"></i>
+            </button>
+          </div>
+        </div>
+        <div class="card-footer bg-light">
+          <small class="text-success"><i class="bi bi-check-circle"></i> In Stock</small>
+        </div>
+      </div>
+    </div>
+    <section id="auth" class="container my-5">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card p-4">
+            <h5><i class="bi bi-box-arrow-in-right"></i> Sign In</h5>
+            <form @submit.prevent="signIn">
+              <input v-model="login.email" type="email" class="form-control mb-2" placeholder="Email" required>
+              <input v-model="login.password" type="password" class="form-control mb-2" placeholder="Password" required>
+              <button class="btn btn-primary w-100">Sign In</button>
+            </form>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card p-4">
+            <h5><i class="bi bi-person-plus"></i> Create Account</h5>
+            <form @submit.prevent="createAccount">
+              <input v-model="newProduct.name" type="text" class="form-control mb-2" placeholder="Full Name" required>
+              <input v-model="newProduct.email" type="email" class="form-control mb-2" placeholder="Email" required>
+              <input v-model="newProduct.password" type="password" class="form-control mb-2" placeholder="Password" required>
+              <button class="btn btn-success w-100">Create Account</button>
+            </form>
+          </
+    <div class="col-md-4" v-for="p in products" :key="p.id">
+      <div class="card h-100">
+        <div class="card-body">
+          <h5>{{p.name}}</h5>
+          <p>{{p.description}}</p>
+          <p class="fw-bold">₦{{p.price}}</p>
+          <button class="btn btn-warning w-100" @click="addToCart(p)">
+            <i class="bi bi-cart-plus"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section><!-- MARKETING SERVICES --><section id="marketing" class="mt-5">
+  <h3><i class="bi bi-megaphone"></i> Digital Marketing Services</h3>
+  <div class="row">
+    <div class="col-md-3" v-for="m in marketing">
+      <div class="card text-center p-3">
+        <i :class="m.icon" class="fs-1"></i>
+        <h6 class="mt-2">{{m.name}}</h6>
+      </div>
+    </div>
+  </div>
+</section><!-- CART --><section id="cart" class="mt-5">
+  <h3><i class="bi bi-cart"></i> Order Cart</h3>
+  <table class="table table-bordered">
+    <tr><th>Product</th><th>Qty</th><th>Price</th></tr>
+    <tr v-for="c in cart">
+      <td>{{c.name}}</td>
+      <td>{{c.qty}}</td>
+      <td>₦{{c.price * c.qty}}</td>
+    </tr>
+  </table>
+  <button class="btn btn-success" @click="checkout">Checkout</button>
+</section><!-- ADMIN --><section id="admin" class="mt-5">
+  <h3><i class="bi bi-gear"></i> Admin Dashboard</h3>
+  <form @submit.prevent="saveProduct" class="row g-2">
+    <input v-model="newProduct.name" class="form-control" placeholder="Product Name">
+    <input v-model="newProduct.price" class="form-control" placeholder="Price">
+    <textarea v-model="newProduct.description" class="form-control" placeholder="Description"></textarea>
+    <button class="btn btn-primary">Save Product</button>
+  </form>
+</section></div><!-- FOOTER --><footer class="bg-dark text-white text-center p-3 mt-5">
+  <p>&copy; 2026 SweetBakery | Powered by Vue & PHP</p>
+</footer><!-- VUE APP --><script>
+const { createApp } = Vue
+createApp({
+  data(){
+    return{
+      products: [], cart: [], inventory: [],
+      branches:[{id:1,name:'Main Branch'},{id:2,name:'City Outlet'}],
+      activeBranch:1,
+      stats:{orders:0,revenue:0,customers:0},
+      login:{email:'',password:''},
+      newProduct:{name:'',price:'',description:''},
+      marketing:[
+        {name:'Facebook Ads',icon:'bi bi-facebook'},
+        {name:'Instagram Promo',icon:'bi bi-instagram'},
+        {name:'Email Marketing',icon:'bi bi-envelope'},
+        {name:'SEO Boost',icon:'bi bi-bar-chart'}
+      ]
+    }
+  },
+    return{
+      products: [],
+      cart: [],
+      newProduct:{name:'',price:'',description:''},
+      marketing:[
+        {name:'Facebook Ads',icon:'bi bi-facebook'},
+        {name:'Instagram Promo',icon:'bi bi-instagram'},
+        {name:'Email Marketing',icon:'bi bi-envelope'},
+        {name:'SEO Boost',icon:'bi bi-bar-chart'}
+      ]
+    }
+  },
+  mounted(){
+    fetch('api/products.php').then(r=>r.json()).then(d=>this.products=d)
+  },
+  methods:{
+    adminLogin(){
+      fetch('api/login.php',{method:'POST',body:JSON.stringify(this.login)})
+      .then(r=>r.json()).then(d=>localStorage.setItem('token',d.token))
+    },
+    loadBranchData(){ fetch('api/products.php?branch='+this.activeBranch).then(r=>r.json()).then(d=>this.products=d) },
+    addToCart(p){ let i=this.cart.find(x=>x.id===p.id); i?i.qty++:this.cart.push({...p,qty:1}) },
+    checkout(){ fetch('api/order.php',{method:'POST',body:JSON.stringify(this.cart)}) },
+    saveProduct(){ fetch('api/save_product.php',{method:'POST',body:JSON.stringify(this.newProduct)}) },
+    payNow(){ window.location='api/payment.php' },
+    downloadInvoice(){ window.open('api/invoice.php') }
+  },
+    addToCart(p){
+      let item=this.cart.find(i=>i.id===p.id)
+      item?item.qty++:this.cart.push({...p,qty:1})
+    },
+    checkout(){
+      fetch('api/order.php',{method:'POST',body:JSON.stringify(this.cart)})
+      alert('Order placed!')
+    },
+    saveProduct(){
+      fetch('api/save_product.php',{method:'POST',body:JSON.stringify(this.newProduct)})
+      alert('Product saved')
+    }   
+  }
+})
+    mount('#app')
+</script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script></body><!-- AUTH, ANALYTICS, PAYMENTS & ENTERPRISE EXTENSION --><!-- ============================================== --><!-- JWT AUTH STATE --><script>
+const auth = { token: localStorage.getItem('token') }
+</script><!-- MULTI-BRANCH SELECTOR --><section class="container my-4">
+  <h4><i class="bi bi-building"></i> Bakery Branch</h4>
+  <select class="form-select" v-model="activeBranch" @change="loadBranchData">
+    <option v-for="b in branches" :value="b.id">{{b.name}}</option>
+  </select>
+</section><!-- INVENTORY MANAGEMENT --><section class="container my-5">
+  <h3><i class="bi bi-box-seam"></i> Inventory & Stock Alerts</h3>
+  <table class="table table-striped">
+    <tr><th>Item</th><th>Stock</th><th>Status</th></tr>
+    <tr v-for="i in inventory">
+      <td>{{i.name}}</td>
+      <td>{{i.stock}}</td>
+      <td>
+        <span class="badge bg-danger" v-if="i.stock < 5">Low</span>
+        <span class="badge bg-success" v-else>OK</span>
+      </td>
+    </tr>
+  </table>
+</section><!-- INVOICE & RECEIPT --><section class="container my-5">
+  <h3><i class="bi bi-receipt"></i> Invoice & Receipt</h3>
+  <button class="btn btn-outline-primary" @click="downloadInvoice">
+    <i class="bi bi-file-earmark-pdf"></i> Download PDF Invoice
+  </button>
+</section><!-- MOBILE APP NOTICE --><section class="container my-5 text-center">
+  <h3><i class="bi bi-phone"></i> Mobile App Ready</h3>
+  <p>This system is PWA-ready and can be wrapped into Android & iOS apps using Capacitor.</p>
+</section><!-- ================================ --><!-- Admin Login Modal --><div class="modal fade" id="loginModal">
+  <div class="modal-dialog">
+    <div class="modal-content p-3">
+      <h5><i class="bi bi-shield-lock"></i> Admin Login</h5>
+      <input v-model="login.email" class="form-control mb-2" placeholder="Email">
+      <input v-model="login.password" type="password" class="form-control mb-2" placeholder="Password">
+      <button class="btn btn-dark w-100" @click="adminLogin">Login</button>
+    </div>
+  </div>
+</div><!-- ANALYTICS --><section class="container my-5">
+  <h3><i class="bi bi-graph-up"></i> Sales Analytics</h3>
+  <div class="row text-center">
+    <div class="col-md-4"><div class="card p-3">Total Orders<br><b>{{stats.orders}}</b></div></div>
+    <div class="col-md-4"><div class="card p-3">Revenue<br><b>₦{{stats.revenue}}</b></div></div>
+    <div class="col-md-4"><div class="card p-3">Customers<br><b>{{stats.customers}}</b></div></div>
+  </div>
+</section><!-- PAYMENT --><section class="container my-5">
+  <h3><i class="bi bi-credit-card"></i> Payment</h3>
+  <button class="btn btn-success" @click="payNow">Pay with Paystack</button>
+</section><script>
+// EXTENDED FEATURES
+app = Vue.createApp({
+  data(){return{
+    login:{email:'',password:''},
+    stats:{orders:0,revenue:0,customers:0}
+  }},
+  methods:{
+    adminLogin(){ fetch('api/login.php',{method:'POST',body:JSON.stringify(this.login)}) },
+    payNow(){ alert('Redirecting to Paystack / Stripe') }
+  },
+  mounted(){ fetch('api/stats.php').then(r=>r.json()).then(d=>this.stats=d) }
+})
+</script></body>
+</html>
